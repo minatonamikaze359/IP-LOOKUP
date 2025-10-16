@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IP Lookup | Hacker's Hideout</title>
+  <style>
+    body{
+      margin:0; font-family:Poppins,system-ui,Segoe UI,Roboto,Arial; background:radial-gradient(circle at top,#000 0%,#111 100%); color:#00ffcc;
+      min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:28px;
+    }
+    .card{
+      width:100%; max-width:760px; background:rgba(0,0,0,0.78); border:1px solid rgba(0,255,204,0.08);
+      border-radius:12px; padding:22px; box-shadow:0 10px 40px rgba(0,0,0,0.6);
+    }
+    h1{ margin:0 0 12px 0; color:#00ffd0; text-shadow:0 0 8px rgba(0,255,204,0.08) }
+    .neon-text {
+      color:#00ffcc;
+      text-shadow:0 0 8px #00ffcc,0 0 15px #00ffff;
+      margin-bottom:12px;
+      font-weight:600;
+    }
+    .follow-btn {
+      display:inline-block;
+      background:linear-gradient(90deg,#00ffcc,#0099ff);
+      color:#000;
+      text-decoration:none;
+      padding:8px 16px;
+      border-radius:8px;
+      font-weight:700;
+      margin-bottom:16px;
+      box-shadow:0 0 15px #00ffcc;
+      transition:0.3s;
+    }
+    .follow-btn:hover {
+      transform:scale(1.08);
+      box-shadow:0 0 25px #00ffff;
+    }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    input[type="text"]{ flex:1; padding:10px 12px; border-radius:8px; border:none; outline:none; text-align:center; font-size:1rem }
+    button, .join-btn { cursor:pointer; border:none; padding:10px 14px; border-radius:8px; font-weight:700 }
+    button.primary { background:linear-gradient(90deg,#00ffcc,#0099ff); color:#000; box-shadow:0 6px 18px rgba(0,255,204,0.06) }
+    button.ghost { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#dff; }
+    .join-btn { display:inline-block; background:linear-gradient(90deg,#00ffcc,#0099ff); color:#000; text-decoration:none; margin-top:14px }
+    .info { margin-top:18px; padding:14px; background:rgba(0,0,0,0.3); border-radius:10px; border:1px solid rgba(255,255,255,0.02) }
+    .label{ color:#00ffcc; font-weight:700 }
+    .val{ color:#fff; font-weight:700 }
+    iframe{ width:100%; height:300px; border:2px solid rgba(0,255,204,0.12); border-radius:8px; margin-top:12px }
+    .link-row{ display:flex; gap:8px; margin-top:12px; align-items:center; flex-wrap:wrap }
+    .link-out{ padding:8px 10px; background:rgba(255,255,255,0.02); border-radius:8px; color:#cff; font-size:0.95rem; }
+    .small{ font-size:0.9rem; color:rgba(255,255,255,0.75) }
+    .notice{ margin-top:10px; font-size:0.9rem; color:rgba(255,255,255,0.7) }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>💻 Hacker's Hideout — IP Lookup</h1>
+
+    <p class="neon-text">Developed by <b>Sasuke Uchiha</b></p>
+    <a href="https://whatsapp.com/channel/0029VaZb8IQ9mrGc8tGETf2i" target="_blank" class="follow-btn">⚡ Follow Channel ⚡</a>
+
+    <div class="row" style="margin-top:12px">
+      <input id="ipInput" type="text" placeholder="Enter IP (e.g. 8.8.8.8) or leave blank to detect your IP">
+      <button id="lookupBtn" class="primary">Get Details</button>
+      <button id="detectBtn" class="ghost" title="Detect visitor IP (no IP param)">Detect</button>
+      <button id="getOtherBtn" class="ghost" title="Get a shareable 'other IP' link">Get Other IP</button>
+    </div>
+
+    <div class="link-row" id="linkRow" style="display:none">
+      <div class="link-out" id="generatedLink"></div>
+      <button id="copyLinkBtn" class="ghost">Copy</button>
+      <button id="openLinkBtn" class="primary">Open</button>
+    </div>
+
+    <div id="ipInfo" class="info" style="display:none;">
+      <p><span class="label">IP Address:</span> <span class="val" id="ipVal">—</span></p>
+      <p><span class="label">City:</span> <span class="val" id="cityVal">—</span></p>
+      <p><span class="label">Region:</span> <span class="val" id="regionVal">—</span></p>
+      <p><span class="label">Country:</span> <span class="val" id="countryVal">—</span></p>
+      <p><span class="label">ISP:</span> <span class="val" id="ispVal">—</span></p>
+      <p><span class="label">Latitude, Longitude:</span> <span class="val" id="latlonVal">—</span></p>
+      <p><span class="label">Timezone:</span> <span class="val" id="tzVal">—</span></p>
+
+      <iframe id="mapFrame" src="" aria-hidden="false" title="Map"></iframe>
+
+      <a class="join-btn" href="https://whatsapp.com/channel/0029VaZb8IQ9mrGc8tGETf2i" target="_blank" rel="noopener">🔥 Join My Channel 🔥</a>
+      <p class="notice">Tip: Use "Get Other IP" to generate a link that shows the visitor's own IP when opened.</p>
+    </div>
+  </div>
+
+<script>
+  const ipInput = document.getElementById('ipInput');
+  const lookupBtn = document.getElementById('lookupBtn');
+  const detectBtn = document.getElementById('detectBtn');
+  const getOtherBtn = document.getElementById('getOtherBtn');
+  const ipInfo = document.getElementById('ipInfo');
+  const ipVal = document.getElementById('ipVal');
+  const cityVal = document.getElementById('cityVal');
+  const regionVal = document.getElementById('regionVal');
+  const countryVal = document.getElementById('countryVal');
+  const ispVal = document.getElementById('ispVal');
+  const latlonVal = document.getElementById('latlonVal');
+  const tzVal = document.getElementById('tzVal');
+  const mapFrame = document.getElementById('mapFrame');
+  const linkRow = document.getElementById('linkRow');
+  const generatedLink = document.getElementById('generatedLink');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const openLinkBtn = document.getElementById('openLinkBtn');
+
+  async function fetchIpData(ip=null){
+    try {
+      const url = ip ? `https://ipapi.co/${encodeURIComponent(ip)}/json/` : `https://ipapi.co/json/`;
+      const res = await fetch(url, {cache:'no-store'});
+      if(!res.ok) throw new Error('API request failed');
+      const j = await res.json();
+      if(j.error) throw new Error(j.reason || j.error || 'API error');
+      return j;
+    } catch(e){
+      console.error(e);
+      throw e;
+    }
+  }
+
+  function showData(j){
+    ipInfo.style.display = 'block';
+    ipVal.textContent = j.ip || '—';
+    cityVal.textContent = j.city || '—';
+    regionVal.textContent = j.region || '—';
+    countryVal.textContent = j.country_name || j.country || '—';
+    ispVal.textContent = j.org || j.org || j.hostname || '—';
+    latlonVal.textContent = (j.latitude && j.longitude) ? `${j.latitude}, ${j.longitude}` : '—';
+    tzVal.textContent = j.timezone || '—';
+    if(j.latitude && j.longitude){
+      mapFrame.src = `https://maps.google.com/maps?q=${j.latitude},${j.longitude}&z=10&output=embed`;
+    } else {
+      mapFrame.src = '';
+    }
+  }
+
+  lookupBtn.addEventListener('click', async ()=>{
+    const ip = ipInput.value.trim();
+    if(!ip){ alert('Enter an IP or use Detect'); return; }
+    try{
+      const data = await fetchIpData(ip);
+      showData(data);
+      linkRow.style.display = 'none';
+    }catch(e){
+      alert('Lookup failed (invalid or unreachable IP).');
+    }
+  });
+
+  detectBtn.addEventListener('click', async ()=>{
+    try{
+      const data = await fetchIpData(null);
+      showData(data);
+      ipInput.value = '';
+      linkRow.style.display = 'none';
+    }catch(e){
+      alert('Detect failed, try again later.');
+    }
+  });
+
+  (async function initFromQuery(){
+    const params = new URLSearchParams(location.search);
+    const ipParam = params.get('ip');
+    if(ipParam){
+      ipInput.value = ipParam;
+      try{
+        const data = await fetchIpData(ipParam);
+        showData(data);
+      }catch(e){
+        alert('Failed to load IP from URL.');
+      }
+    } else {
+      try{
+        const data = await fetchIpData(null);
+        showData(data);
+      }catch(e){}
+    }
+  })();
+
+  getOtherBtn.addEventListener('click', ()=>{
+    const base = location.origin + location.pathname;
+    generatedLink.textContent = base;
+    linkRow.style.display = 'flex';
+    navigator.clipboard?.writeText(base).then(()=> {
+      copyLinkBtn.textContent = 'Copied';
+      setTimeout(()=> copyLinkBtn.textContent = 'Copy', 1600);
+    });
+  });
+
+  copyLinkBtn.addEventListener('click', ()=>{
+    const txt = generatedLink.textContent.trim();
+    if(!txt) return alert('No link to copy');
+    navigator.clipboard?.writeText(txt).then(()=> alert('Link copied')).catch(()=> alert('Unable to copy'));
+  });
+
+  openLinkBtn.addEventListener('click', ()=>{
+    const txt = generatedLink.textContent.trim();
+    if(!txt) return;
+    window.open(txt, '_blank');
+  });
+
+  ipInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') lookupBtn.click(); });
+</script>
+</body>
+        </html>
